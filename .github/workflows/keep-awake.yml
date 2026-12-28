@@ -1,0 +1,22 @@
+name: Keep Apna Shajrah awake
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say hello to the database
+        run: |
+          for n in 1 2 3; do
+            a=$(curl -sS -m 40 -X POST 'https://ikvyoyvnwtxpbhzrmuor.supabase.co/rest/v1/rpc/find_my_name' \
+              -H 'apikey: sb_publishable_9OerifBQA-imsCEycBfEyg_myfXuwuj' \
+              -H 'Content-Type: application/json' \
+              -d '{"t":"keep-awake","q":"hello"}' || true)
+            case "$a" in *"link expired"*) echo 'The database is awake.'; exit 0;; esac
+            echo "No proper answer yet: $a"; sleep 20
+          done
+          echo 'The database did not answer. Open Supabase and check the project.'; exit 1
